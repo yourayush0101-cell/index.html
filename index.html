@@ -3,281 +3,362 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SSC MTS Ranker Mock Portal</title>
+    <title>SSC MTS Personal Mock Hub</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
             --primary: #1e3a8a;
-            --secondary: #0f172a;
             --success: #10b981;
             --danger: #ef4444;
-            --bg: #f1f5f9;
+            --dark: #0f172a;
+            --gray: #f1f5f9;
         }
-        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; background-color: var(--bg); color: #333; }
-        .header { background-color: var(--primary); color: white; padding: 18px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .header-title { font-size: 22px; font-weight: bold; }
-        .timer-badge { background-color: var(--danger); padding: 8px 16px; border-radius: 6px; font-size: 18px; font-weight: bold; }
-        .container { max-width: 900px; margin: 35px auto; background: white; padding: 35px; border-radius: 12px; box-shadow: 0 10px 15px rgba(0,0,0,0.05); }
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; background-color: #f8fafc; color: #333; }
+        
+        /* Layout Structure */
+        .app-header { background: var(--primary); color: white; padding: 15px 25px; font-size: 22px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .timer-badge { background: var(--danger); padding: 6px 12px; border-radius: 4px; font-size: 16px; font-weight: bold; }
+        
+        .main-layout { display: flex; min-height: calc(100vh - 60px); }
+        
+        /* Left Panel: Creator & History */
+        .left-panel { width: 35%; background: white; border-right: 2px solid #e2e8f0; padding: 20px; box-sizing: border-box; overflow-y: auto; }
+        
+        /* Right Panel: Exam & Result View */
+        .right-panel { width: 65%; padding: 25px; box-sizing: border-box; overflow-y: auto; }
+        
         .hidden { display: none !important; }
+        .card { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
         
-        .btn { padding: 12px 28px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; }
-        .btn-primary { background-color: var(--primary); color: white; width: 100%; padding: 16px; font-size: 18px; }
-        .btn-primary:hover { background-color: #1d4ed8; }
-        .btn-danger { background-color: var(--danger); color: white; }
-        .btn-danger:hover { background-color: #dc2626; }
-        .btn-success { background-color: var(--success); color: white; width: 100%; font-size: 18px; padding: 16px; border-radius: 8px; }
-        .btn-success:hover { background-color: #059669; }
-        .btn-secondary { background-color: #6b7280; color: white; }
+        /* Buttons */
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 15px; font-weight: bold; transition: 0.2s; }
+        .btn-primary { background: var(--primary); color: white; width: 100%; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-secondary { background: #6b7280; color: white; }
         
-        .option-card { background: #f8fafc; padding: 16px; margin: 14px 0; border-radius: 8px; cursor: pointer; display: flex; align-items: center; border: 2px solid #e2e8f0; font-size: 16px; }
-        .option-card:hover { background: #f1f5f9; }
-        .option-card input { margin-right: 15px; transform: scale(1.25); }
-        .option-card.selected { border-color: var(--primary); background-color: #eff6ff; font-weight: 600; }
+        /* List Items */
+        .mock-item, .history-item { padding: 12px; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 10px; cursor: pointer; background: #fff; transition: 0.15s; display: flex; justify-content: space-between; align-items: center; }
+        .mock-item:hover, .history-item:hover { border-color: var(--primary); background: #f0fdf4; }
         
-        .score-board { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); padding: 25px; border-radius: 10px; margin-bottom: 30px; border: 1px solid #bbf7d0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
-        .score-item { background: white; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0; font-size: 16px; }
-        .score-final-box { grid-column: span 2; background: var(--primary); color: white; text-align: center; padding: 20px; border-radius: 8px; }
+        /* Quiz Styles */
+        .option-card { background: var(--gray); padding: 15px; margin: 10px 0; border-radius: 6px; cursor: pointer; display: flex; align-items: center; border: 2px solid transparent; }
+        .option-card.selected { border-color: var(--primary); background: #eff6ff; font-weight: 600; }
+        .option-card input { margin-right: 12px; }
         
-        .review-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 15px; }
-        .status-badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; text-transform: uppercase; margin-bottom: 10px; }
-        .status-correct { background-color: #dcfce7; color: #15803d; }
-        .status-wrong { background-color: #fee2e2; color: #b91c1c; }
-        .status-unattempted { background-color: #f1f5f9; color: #475569; }
+        /* Score Matrix */
+        .score-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; background: #f0fdf4; padding: 15px; border-radius: 6px; border: 1px solid #bbf7d0; margin-bottom: 15px; }
+        .review-card { border-bottom: 1px solid #e2e8f0; padding: 12px 0; }
+        .badge { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+        .bg-correct { background: #dcfce7; color: #15803d; }
+        .bg-wrong { background: #fee2e2; color: #b91c1c; }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <div class="header-title">SSC MTS Live Mock Test</div>
-        <div id="timer-wrapper" class="timer-badge">Time Left: <span id="timer-clock">45:00</span></div>
+    <div class="app-header">
+        <div>SSC MTS Personal Exam Hub & Analytics Dashboard</div>
+        <div id="quiz-timer" class="timer-badge hidden">Time Left: <span id="clock-digits">45:00</span></div>
     </div>
 
-    <div class="container">
+    <div class="main-layout">
         
-        <div id="screen-dashboard">
-            <h2 style="margin-top: 0; color: var(--secondary); text-align: center;">SSC MTS Official Pattern Mock Test</h2>
-            <p style="color: #64748b; text-align: center; margin-bottom: 30px;">Is test mein SSC MTS ke real PYQs hain. Sahi jawaab ke liye +3 marks milenge aur galat ke liye -1 mark katega. Timer 45 minutes ka hai.</p>
-            <button class="btn btn-primary" onclick="startExam()">Start Test Now</button>
-        </div>
-
-        <div id="screen-test" class="hidden">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px;">
-                <h3 id="question-header-id" style="margin: 0; color: var(--primary); font-size: 20px;">Question 1</h3>
+        <aside class="left-panel">
+            <div class="card" style="border: 2px dashed #3b82f6; background: #f0f9ff;">
+                <h3 style="margin-top:0; color: var(--primary);">1. Upload Questions Code</h3>
+                <p style="font-size:13px; color:#64748b;">Mera diya hua questions wala code `.txt` ya `.json` file me save karke yahan upload karo:</p>
+                <input type="file" id="code-uploader" accept=".json,.txt" style="width:100%;">
             </div>
-            
-            <p id="question-body-text" style="font-size: 19px; font-weight: bold; margin: 30px 0; line-height: 1.5;"></p>
-            <div id="options-list-wrapper"></div>
-            
-            <div style="margin-top: 35px; border-top: 2px solid #e2e8f0; padding-top: 20px; display: flex; justify-content: space-between;">
-                <button class="btn btn-secondary" onclick="goToPrevQuestion()">← Previous</button>
-                <button class="btn btn-secondary" style="background-color: #1e3a8a; color: white;" onclick="goToNextQuestion()">Save & Next →</button>
-                <button class="btn btn-danger" onclick="askBeforeSubmit()">Submit Exam</button>
-            </div>
-        </div>
 
-        <div id="screen-result" class="hidden">
-            <button class="btn btn-success" onclick="generateResultPDF()">📥 DOWNLOAD RESULT AS PDF</button>
+            <div class="card">
+                <h3 style="margin-top:0;">2. Your Saved Mocks</h3>
+                <div id="saved-mocks-list">No mocks uploaded yet.</div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0; color: var(--success);">3. Past Performance Log</h3>
+                <p style="font-size:12px; color:#64748b;">Purane results par click karke apni galti check karein:</p>
+                <div id="history-log-list">No attempts recorded yet.</div>
+            </div>
+        </aside>
+
+        <main class="right-panel" id="workspace-panel">
             
-            <div id="print-area" style="padding: 10px; background: white; margin-top: 25px;">
-                <h2 style="color: var(--primary); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 0; font-size: 26px;">SSC MTS Practice Exam - Score Report</h2>
-                <p style="color: #64748b; font-size: 14px; margin-bottom: 25px;"><b>Exam Date & Time:</b> <span id="pdf-date"></span></p>
-                
-                <div class="score-board">
-                    <div class="score-item"><b>Total Questions:</b> <span id="pdf-total-q" style="float:right; font-weight:bold;">0</span></div>
-                    <div class="score-item"><b>Attempted:</b> <span id="pdf-attempted-q" style="float:right; font-weight:bold;">0</span></div>
-                    <div class="score-item" style="color: #16a34a;"><b>Correct (+3):</b> <span id="pdf-correct-q" style="float:right; font-weight:bold;">0</span></div>
-                    <div class="score-item" style="color: #dc2626;"><b>Wrong (-1):</b> <span id="pdf-wrong-q" style="float:right; font-weight:bold;">0</span></div>
-                    
-                    <div class="score-final-box">
-                        <span style="font-size: 16px; opacity: 0.9; display:block; margin-bottom: 5px;">NET SCORE OBTAINED</span>
-                        <strong style="font-size: 32px;"><span id="pdf-final-score">0</span> Marks</strong>
-                    </div>
+            <div id="view-welcome" class="card" style="text-align:center; padding: 50px 20px;">
+                <h2 style="color: var(--primary);">Welcome to Your Dashboard!</h2>
+                <p style="font-size:16px; color:#64748b;">Left side se koi naya code upload karo ya pehle se save kisi Mock Test ko select karke shuru karo.</p>
+            </div>
+
+            <div id="view-test" class="card hidden">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #eee; padding-bottom:10px;">
+                    <h3 id="test-q-index" style="margin:0; color:var(--primary);">Question 1</h3>
+                    <button class="btn btn-danger" onclick="abortExam()" style="padding:5px 10px; font-size:13px;">Force Exit</button>
                 </div>
+                <p id="test-q-text" style="font-size:20px; font-weight:bold; margin:25px 0;"></p>
+                <div id="test-options-box"></div>
                 
-                <h3 style="color: var(--secondary); font-size: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">Detailed Questions Review:</h3>
-                <div id="pdf-review-list"></div>
+                <div style="margin-top:30px; padding-top:15px; border-top:1px solid #eee; display:flex; justify-content:space-between;">
+                    <button class="btn btn-secondary" onclick="prevStep()">← Previous</button>
+                    <button class="btn btn-secondary" style="background: var(--primary);" onclick="nextStep()">Save & Next →</button>
+                    <button class="btn btn-danger" onclick="submitExamNow()">Submit Test</button>
+                </div>
             </div>
-            
-            <button class="btn btn-secondary" onclick="backToDashboardMain()" style="margin-top: 25px; width: 100%; padding: 14px;">Restart Test</button>
-        </div>
 
+            <div id="view-result" class="hidden">
+                <button class="btn btn-success" id="pdf-download-btn" style="width:100%; margin-bottom:15px; padding:15px; font-size:18px;">📥 DOWNLOAD SCORECARD REPORT (PDF)</button>
+                
+                <div id="pdf-content-area" style="background:white; padding:20px; border-radius:8px; border:1px solid #e2e8f0;">
+                    <h2 id="pdf-mock-title" style="color:var(--primary); margin-top:0; border-bottom:2px solid var(--primary); padding-bottom:10px;">Mock Test Performance Card</h2>
+                    <p style="font-size:13px; color:#64748b;">Exam Attempted on: <span id="pdf-mock-time"></span></p>
+                    
+                    <div class="score-grid">
+                        <div class="score-item">Total Questions: <b id="stat-total" style="float:right;">0</b></div>
+                        <div class="score-item">Attempted: <b id="stat-attempted" style="float:right;">0</b></div>
+                        <div class="score-item" style="color:green;">Correct (+3): <b id="stat-correct" style="float:right;">0</b></div>
+                        <div class="score-item" style="color:red;">Wrong (-1): <b id="stat-wrong" style="float:right;">0</b></div>
+                        <div class="score-final-box">
+                            <span style="font-size:14px; opacity:0.9;">FINAL MARKS OBTAINED</span><br>
+                            <span style="font-size:28px;" id="stat-score">0 Marks</span>
+                        </div>
+                    </div>
+                    
+                    <h3>Questions Analysis (Sahi vs Galat Breakdown):</h3>
+                    <div id="pdf-review-dump"></div>
+                </div>
+            </div>
+
+        </main>
     </div>
 
     <script>
-        // ==========================================
-        // BHAI JAB BHI QUESTIONS BADALNE HON, BAS IS Niche Wale Array Co Badalna Hai
-        // ==========================================
-        const examQuestions = [
-            {
-                "question": "Which of the following classical dance forms originated in Uttar Pradesh?",
-                "options": ["Kathak", "Kathakali", "Kuchipudi", "Bharatanatyam"],
-                "correct": "Kathak"
-            },
-            {
-                "question": "What is the capital of India?",
-                "options": ["Mumbai", "Kolkata", "New Delhi", "Chennai"],
-                "correct": "New Delhi"
-            },
-            {
-                "question": "Select the correctly spelled word.",
-                "options": ["Committe", "Committee", "Comitee", "Commitee"],
-                "correct": "Committee"
-            }
-        ];
+        // Database arrays (Persistent with LocalStorage)
+        let mocksDb = JSON.parse(localStorage.getItem('hub_mocks')) || [];
+        let historyDb = JSON.parse(localStorage.getItem('hub_history')) || [];
+        
+        let activeQuestions = [];
+        let activeMockTitle = "";
+        let currentIdx = 0;
+        let answersState = {};
+        let timeRemaining = 45 * 60;
+        let timerId;
 
-        let currentActiveIdx = 0;
-        let selectedAnswersLog = {};
-        let examTimerSeconds = 45 * 60; 
-        let clockIntervalId;
+        // Init loads
+        window.onload = function() {
+            renderMocksList();
+            renderHistoryList();
+        };
 
-        function startExam() {
-            currentActiveIdx = 0;
-            selectedAnswersLog = {};
-            examTimerSeconds = 45 * 60;
+        // File Uploader Engine (Saves code dynamically into list)
+        document.getElementById('code-uploader').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if(!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    let parsed = JSON.parse(evt.target.result);
+                    if(Array.isArray(parsed) && parsed.length > 0) {
+                        let mockName = `Mock Test #${mocksDb.length + 1} (${parsed.length} Qs)`;
+                        mocksDb.push({ title: mockName, questions: parsed });
+                        localStorage.setItem('hub_mocks', JSON.stringify(mocksDb));
+                        renderMocksList();
+                        alert(`${mockName} aapki list me save ho gaya hai!`);
+                    } else { alert("File structure invalid!"); }
+                } catch(err) { alert("Sahi JSON code text format upload karein."); }
+            };
+            reader.readAsText(file);
+            this.value = ''; // Reset input
+        });
 
-            document.getElementById('screen-dashboard').classList.add('hidden');
-            document.getElementById('screen-result').classList.add('hidden');
-            document.getElementById('screen-test').classList.remove('hidden');
-            document.getElementById('timer-wrapper').classList.remove('hidden');
-
-            displayQuestionBlock();
-            runClockTimer();
+        function renderMocksList() {
+            const box = document.getElementById('saved-mocks-list');
+            if(mocksDb.length === 0) { box.innerHTML = "<p style='color:#94a3b8; font-size:13px;'>No tests uploaded yet.</p>"; return; }
+            box.innerHTML = "";
+            mocksDb.forEach((mock, idx) => {
+                box.innerHTML += `
+                    <div class="mock-item" onclick="loadExam(${idx})">
+                        <span>📋 <b>${mock.title}</b></span>
+                        <button class="btn btn-danger" style="padding:3px 8px; font-size:11px;" onclick="deleteMock(event, ${idx})">Delete</button>
+                    </div>`;
+            });
         }
 
-        function displayQuestionBlock() {
-            const data = examQuestions[currentActiveIdx];
-            document.getElementById('question-header-id').innerText = `Question ${currentActiveIdx + 1} of ${examQuestions.length}`;
-            document.getElementById('question-body-text').innerText = data.question;
+        function deleteMock(e, idx) {
+            e.stopPropagation();
+            if(confirm("Kya aap is Mock Test ko list se delete karna chahte hain?")) {
+                mocksDb.splice(idx, 1);
+                localStorage.setItem('hub_mocks', JSON.stringify(mocksDb));
+                renderMocksList();
+            }
+        }
 
-            const wrapper = document.getElementById('options-list-wrapper');
-            wrapper.innerHTML = '';
+        // Load Exam from Database
+        function loadExam(idx) {
+            activeQuestions = mocksDb[idx].questions;
+            activeMockTitle = mocksDb[idx].title;
+            currentIdx = 0;
+            answersState = {};
+            timeRemaining = 45 * 60;
+            
+            document.getElementById('view-welcome').classList.add('hidden');
+            document.getElementById('view-result').classList.add('hidden');
+            document.getElementById('view-test').classList.remove('hidden');
+            document.getElementById('quiz-timer').classList.remove('hidden');
+            
+            showQuestionCard();
+            startTimerCountdown();
+        }
 
-            data.options.forEach(opt => {
+        function showQuestionCard() {
+            const q = activeQuestions[currentIdx];
+            document.getElementById('test-q-index').innerText = `Question ${currentIdx + 1} of ${activeQuestions.length}`;
+            document.getElementById('test-q-text').innerText = q.question;
+            
+            const box = document.getElementById('test-options-box');
+            box.innerHTML = "";
+            
+            q.options.forEach(opt => {
                 const card = document.createElement('div');
-                card.className = `option-card ${selectedAnswersLog[currentActiveIdx] === opt ? 'selected' : ''}`;
+                card.className = `option-card ${answersState[currentIdx] === opt ? 'selected' : ''}`;
                 
-                const radioInput = document.createElement('input');
-                radioInput.type = 'radio';
-                radioInput.name = 'exam-opt';
-                radioInput.value = opt;
-                if(selectedAnswersLog[currentActiveIdx] === opt) radioInput.checked = true;
-
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'live-opt';
+                radio.value = opt;
+                if(answersState[currentIdx] === opt) radio.checked = true;
+                
                 card.onclick = function() {
-                    selectedAnswersLog[currentActiveIdx] = opt;
+                    answersState[currentIdx] = opt;
                     document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
                     card.classList.add('selected');
                 };
-
-                card.appendChild(radioInput);
+                
+                card.appendChild(radio);
                 card.appendChild(document.createTextNode(opt));
-                wrapper.appendChild(card);
+                box.appendChild(card);
             });
         }
 
-        function goToNextQuestion() {
-            if (currentActiveIdx < examQuestions.length - 1) {
-                currentActiveIdx++;
-                displayQuestionBlock();
-            }
-        }
+        function nextStep() { if(currentIdx < activeQuestions.length - 1) { currentIdx++; showQuestionCard(); } }
+        function prevStep() { if(currentIdx > 0) { currentIdx--; showQuestionCard(); } }
+        function abortExam() { if(confirm("Test beech me rokna hai? Tera data loss ho jayega.")) { clearInterval(timerId); resetToDashboardView(); } }
 
-        function goToPrevQuestion() {
-            if (currentActiveIdx > 0) {
-                currentActiveIdx--;
-                displayQuestionBlock();
-            }
-        }
-
-        function runClockTimer() {
-            clearInterval(clockIntervalId);
-            clockIntervalId = setInterval(() => {
-                examTimerSeconds--;
-                let m = Math.floor(examTimerSeconds / 60);
-                let s = examTimerSeconds % 60;
-                document.getElementById('timer-clock').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
-                
-                if(examTimerSeconds <= 0) {
-                    clearInterval(clockIntervalId);
-                    processExamSubmission();
-                }
+        function startTimerCountdown() {
+            clearInterval(timerId);
+            timerId = setInterval(() => {
+                timeRemaining--;
+                let m = Math.floor(timeRemaining / 60);
+                let s = timeRemaining % 60;
+                document.getElementById('clock-digits').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                if(timeRemaining <= 0) { clearInterval(timerId); evalResults(); }
             }, 1000);
         }
 
-        function askBeforeSubmit() {
-            if(confirm("Kya aap sach mein test submit karke Result PDF download karna chahte hain?")) {
-                clearInterval(clockIntervalId);
-                processExamSubmission();
-            }
-        }
+        function submitExamNow() { if(confirm("Kya aap such me test submit karna chahte hain?")) { clearInterval(timerId); evalResults(); } }
 
-        function processExamSubmission() {
-            document.getElementById('screen-test').classList.add('hidden');
-            document.getElementById('timer-wrapper').classList.add('hidden');
-            document.getElementById('screen-result').classList.remove('hidden');
+        // Process Evaluation & Store inside History Database Log
+        function evalResults() {
+            document.getElementById('view-test').classList.add('hidden');
+            document.getElementById('quiz-timer').classList.add('hidden');
+            document.getElementById('view-result').classList.remove('hidden');
+            
+            let total = activeQuestions.length;
+            let correct = 0, wrong = 0, attempted = Object.keys(answersState).length;
+            let reviewHtml = "";
 
-            let correctCount = 0;
-            let wrongCount = 0;
-            let attemptedCount = Object.keys(selectedAnswersLog).length;
-            let reviewCardsHtml = '';
+            activeQuestions.forEach((q, idx) => {
+                let userAns = answersState[idx];
+                let isRight = (userAns === q.correct);
+                let badge = "";
 
-            examQuestions.forEach((q, idx) => {
-                let userChosen = selectedAnswersLog[idx];
-                let isRight = (userChosen === q.correct);
-                let badgeClass = '';
-                let badgeText = '';
+                if(!userAns) { badge = `<span class="badge" style="background:#e2e8f0; color:#475569;">Unattempted</span>`; userAns = "N/A"; }
+                else if(isRight) { correct++; badge = `<span class="badge bg-correct">Correct</span>`; }
+                else { wrong++; badge = `<span class="badge bg-wrong">Wrong</span>`; }
 
-                if (!userChosen) {
-                    badgeClass = 'status-unattempted';
-                    badgeText = 'Not Attempted';
-                    userChosen = "N/A";
-                } else if (isRight) {
-                    correctCount++;
-                    badgeClass = 'status-correct';
-                    badgeText = 'Correct Answer';
-                } else {
-                    wrongCount++;
-                    badgeClass = 'status-wrong';
-                    badgeText = 'Wrong Answer';
-                }
-
-                reviewCardsHtml += `
+                reviewHtml += `
                     <div class="review-card">
-                        <span class="status-badge ${badgeClass}">${badgeText}</span>
-                        <p style="margin:5px 0; font-size:16px; font-weight:600;">Q${idx+1}: ${q.question}</p>
-                        <p style="margin:4px 0; color:${isRight ? '#16a34a' : '#dc2626'}"><b>Your Answer:</b> ${userChosen}</p>
-                        <p style="margin:4px 0; color:#16a34a"><b>Correct Answer:</b> ${q.correct}</p>
-                    </div>
-                `;
+                        ${badge}
+                        <p style="margin:5px 0; font-weight:600;">Q${idx+1}: ${q.question}</p>
+                        <p style="margin:2px 0; color:${isRight ? 'green':'red'}">Your Choice: ${userAns}</p>
+                        <p style="margin:2px 0; color:green">Correct Answer: ${q.correct}</p>
+                    </div>`;
             });
 
-            let finalMarks = (correctCount * 3) - (wrongCount * 1);
+            let finalScore = (correct * 3) - (wrong * 1);
+            let timestamp = new Date().toLocaleString();
 
-            document.getElementById('pdf-date').innerText = new Date().toLocaleString();
-            document.getElementById('pdf-total-q').innerText = examQuestions.length;
-            document.getElementById('pdf-attempted-q').innerText = attemptedCount;
-            document.getElementById('pdf-correct-q').innerText = correctCount;
-            document.getElementById('pdf-wrong-q').innerText = wrongCount;
-            document.getElementById('pdf-final-score').innerText = finalMarks;
-            document.getElementById('pdf-review-list').innerHTML = reviewCardsHtml;
-        }
-
-        function generateResultPDF() {
-            const pdfTarget = document.getElementById('print-area');
-            const configurations = {
-                margin:       12,
-                filename:     `SSC_MTS_Mock_Scorecard.pdf`,
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2 },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            let resultRecord = {
+                title: activeMockTitle,
+                date: timestamp,
+                total: total,
+                attempted: attempted,
+                correct: correct,
+                wrong: wrong,
+                score: finalScore,
+                reviewData: reviewHtml
             };
-            html2pdf().set(configurations).from(pdfTarget).save();
+
+            historyDb.push(resultRecord);
+            localStorage.setItem('hub_history', JSON.stringify(historyDb));
+            
+            renderHistoryList();
+            renderResultUI(resultRecord);
         }
 
-        function backToDashboardMain() {
-            document.getElementById('screen-result').classList.add('hidden');
-            document.getElementById('screen-test').classList.add('hidden');
-            document.getElementById('screen-dashboard').classList.remove('hidden');
+        function renderResultUI(record) {
+            document.getElementById('pdf-mock-title').innerText = record.title;
+            document.getElementById('pdf-mock-time').innerText = record.date;
+            document.getElementById('stat-total').innerText = record.total;
+            document.getElementById('stat-attempted').innerText = record.attempted;
+            document.getElementById('stat-correct').innerText = record.correct;
+            document.getElementById('stat-wrong').innerText = record.wrong;
+            document.getElementById('stat-score').innerText = `${record.score} Marks`;
+            document.getElementById('pdf-review-dump').innerHTML = record.reviewData;
+
+            document.getElementById('pdf-download-btn').onclick = function() {
+                const element = document.getElementById('pdf-content-area');
+                html2pdf().set({
+                    margin: 12,
+                    filename: `${record.title.replace(/\s+/g, '_')}_Result.pdf`,
+                    html2canvas: { scale: 2 },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                }).from(element).save();
+            };
         }
+
+        function renderHistoryList() {
+            const box = document.getElementById('history-log-list');
+            if(historyDb.length === 0) { box.innerHTML = "<p style='color:#94a3b8; font-size:13px;'>No historical logs found.</p>"; return; }
+            box.innerHTML = "";
+            historyDb.slice().reverse().forEach((run, actualIdx) => {
+                let originalIdx = historyDb.length - 1 - actualIdx;
+                box.innerHTML += `
+                    <div class="history-item" onclick="viewOldResult(${originalIdx})">
+                        <div>
+                            <small style="color:#64748b; display:block;">${run.date}</small>
+                            <b>${run.title}</b>
+                        </div>
+                        <span style="font-weight:bold; color:#1e3a8a;">Score: ${run.score}</span>
+                    </div>`;
+            });
+        }
+
+        function viewOldResult(idx) {
+            document.getElementById('view-welcome').classList.add('hidden');
+            document.getElementById('view-test').classList.add('hidden');
+            document.getElementById('quiz-timer').classList.add('hidden');
+            document.getElementById('view-result').classList.remove('hidden');
+            renderResultUI(historyDb[idx]);
+        }
+
+        function resetToDashboardView() {
+            document.getElementById('view-test').classList.add('hidden');
+            document.getElementById('view-result').classList.add('hidden');
+            document.getElementById('quiz-timer').classList.add('hidden');
+            document.getElementById('view-welcome').classList.remove('hidden');
+        }
+
+        function backToDashboardMain() { resetToDashboardView(); }
     </script>
 </body>
 </html>
