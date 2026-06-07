@@ -14,40 +14,30 @@
             --bg: #f1f5f9;
         }
         body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; background-color: var(--bg); color: #333; }
-        .header { background-color: var(--primary); color: white; padding: 18px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
-        .header-title { font-size: 22px; font-weight: bold; letter-spacing: 0.5px; }
-        .timer-badge { background-color: var(--danger); padding: 8px 16px; border-radius: 6px; font-size: 18px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
-        .container { max-width: 900px; margin: 35px auto; background: white; padding: 35px; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); }
+        .header { background-color: var(--primary); color: white; padding: 18px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header-title { font-size: 22px; font-weight: bold; }
+        .timer-badge { background-color: var(--danger); padding: 8px 16px; border-radius: 6px; font-size: 18px; font-weight: bold; }
+        .container { max-width: 900px; margin: 35px auto; background: white; padding: 35px; border-radius: 12px; box-shadow: 0 10px 15px rgba(0,0,0,0.05); }
         .hidden { display: none !important; }
         
-        /* Buttons styling */
         .btn { padding: 12px 28px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; }
-        .btn-primary { background-color: var(--primary); color: white; }
-        .btn-primary:hover { background-color: #1d4ed8; transform: translateY(-1px); }
+        .btn-primary { background-color: var(--primary); color: white; width: 100%; padding: 16px; font-size: 18px; }
+        .btn-primary:hover { background-color: #1d4ed8; }
         .btn-danger { background-color: var(--danger); color: white; }
         .btn-danger:hover { background-color: #dc2626; }
-        .btn-success { background-color: var(--success); color: white; width: 100%; font-size: 18px; padding: 16px; border-radius: 8px; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2); }
-        .btn-success:hover { background-color: #059669; transform: translateY(-1px); }
+        .btn-success { background-color: var(--success); color: white; width: 100%; font-size: 18px; padding: 16px; border-radius: 8px; }
+        .btn-success:hover { background-color: #059669; }
         .btn-secondary { background-color: #6b7280; color: white; }
-        .btn-secondary:hover { background-color: #4b5563; }
         
-        /* Dashboard & Drag-Drop Uploader */
-        .upload-box { background: #f8fafc; border: 3px dashed #cbd5e1; padding: 40px 20px; border-radius: 8px; text-align: center; margin: 25px 0; transition: all 0.2s; }
-        .upload-box:hover { border-color: var(--primary); background: #f0fdf4; }
-        .upload-box input { font-size: 16px; cursor: pointer; }
-        
-        /* Options Block */
-        .option-card { background: #f8fafc; padding: 16px; margin: 14px 0; border-radius: 8px; cursor: pointer; display: flex; align-items: center; border: 2px solid #e2e8f0; font-size: 16px; transition: all 0.15s; }
-        .option-card:hover { background: #f1f5f9; border-color: #cbd5e1; }
-        .option-card input { margin-right: 15px; transform: scale(1.25); cursor: pointer; }
+        .option-card { background: #f8fafc; padding: 16px; margin: 14px 0; border-radius: 8px; cursor: pointer; display: flex; align-items: center; border: 2px solid #e2e8f0; font-size: 16px; }
+        .option-card:hover { background: #f1f5f9; }
+        .option-card input { margin-right: 15px; transform: scale(1.25); }
         .option-card.selected { border-color: var(--primary); background-color: #eff6ff; font-weight: 600; }
         
-        /* Scorecard Grid */
         .score-board { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); padding: 25px; border-radius: 10px; margin-bottom: 30px; border: 1px solid #bbf7d0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
         .score-item { background: white; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0; font-size: 16px; }
         .score-final-box { grid-column: span 2; background: var(--primary); color: white; text-align: center; padding: 20px; border-radius: 8px; }
         
-        /* Review Section */
         .review-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 15px; }
         .status-badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; text-transform: uppercase; margin-bottom: 10px; }
         .status-correct { background-color: #dcfce7; color: #15803d; }
@@ -58,42 +48,35 @@
 <body>
 
     <div class="header">
-        <div class="header-title">SSC MTS Exam Practice Portal</div>
-        <div id="timer-wrapper" class="hidden"><span id="timer-clock">45:00</span></div>
+        <div class="header-title">SSC MTS Live Mock Test</div>
+        <div id="timer-wrapper" class="timer-badge">Time Left: <span id="timer-clock">45:00</span></div>
     </div>
 
     <div class="container">
         
         <div id="screen-dashboard">
-            <h2 style="margin-top: 0; color: var(--secondary);">Apne PYQs Ka Mock Test Banayein</h2>
-            <p style="color: #64748b;">Niche diye gaye box mein apni taiyar ki gayi questions ki file (.txt ya .json) upload karein aur real-time exam shuru karein.</p>
-            
-            <div class="upload-box">
-                <input type="file" id="file-picker" accept=".json,.txt">
-                <p id="file-status" style="margin-top: 15px; font-weight: bold; color: var(--primary); font-size: 16px;"></p>
-            </div>
-
-            <button class="btn btn-primary" id="start-exam-btn" onclick="startExam()" disabled style="opacity: 0.4; width: 100%; padding: 16px; font-size: 18px; border-radius: 8px;">Start Mock Test</button>
+            <h2 style="margin-top: 0; color: var(--secondary); text-align: center;">SSC MTS Official Pattern Mock Test</h2>
+            <p style="color: #64748b; text-align: center; margin-bottom: 30px;">Is test mein SSC MTS ke real PYQs hain. Sahi jawaab ke liye +3 marks milenge aur galat ke liye -1 mark katega. Timer 45 minutes ka hai.</p>
+            <button class="btn btn-primary" onclick="startExam()">Start Test Now</button>
         </div>
 
         <div id="screen-test" class="hidden">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px;">
                 <h3 id="question-header-id" style="margin: 0; color: var(--primary); font-size: 20px;">Question 1</h3>
-                <button class="btn btn-secondary" onclick="exitTest()" style="padding: 8px 16px; font-size: 14px;">Exit Test</button>
             </div>
             
             <p id="question-body-text" style="font-size: 19px; font-weight: bold; margin: 30px 0; line-height: 1.5;"></p>
             <div id="options-list-wrapper"></div>
             
             <div style="margin-top: 35px; border-top: 2px solid #e2e8f0; padding-top: 20px; display: flex; justify-content: space-between;">
-                <button class="btn btn-secondary" onclick="goToPrevQuestion()">← Previous (Piche Jayein)</button>
-                <button class="btn btn-primary" onclick="goToNextQuestion()">Save & Next →</button>
+                <button class="btn btn-secondary" onclick="goToPrevQuestion()">← Previous</button>
+                <button class="btn btn-secondary" style="background-color: #1e3a8a; color: white;" onclick="goToNextQuestion()">Save & Next →</button>
                 <button class="btn btn-danger" onclick="askBeforeSubmit()">Submit Exam</button>
             </div>
         </div>
 
         <div id="screen-result" class="hidden">
-            <button class="btn btn-success" onclick="generateResultPDF()">📥 DOWNLOAD SCORECARD & REVIEW (PDF)</button>
+            <button class="btn btn-success" onclick="generateResultPDF()">📥 DOWNLOAD RESULT AS PDF</button>
             
             <div id="print-area" style="padding: 10px; background: white; margin-top: 25px;">
                 <h2 style="color: var(--primary); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 0; font-size: 26px;">SSC MTS Practice Exam - Score Report</h2>
@@ -101,9 +84,9 @@
                 
                 <div class="score-board">
                     <div class="score-item"><b>Total Questions:</b> <span id="pdf-total-q" style="float:right; font-weight:bold;">0</span></div>
-                    <div class="score-item"><b>Attempted Questions:</b> <span id="pdf-attempted-q" style="float:right; font-weight:bold;">0</span></div>
-                    <div class="score-item" style="color: #16a34a;"><b>Correct Answers (+3):</b> <span id="pdf-correct-q" style="float:right; font-weight:bold;">0</span></div>
-                    <div class="score-item" style="color: #dc2626;"><b>Wrong Answers (-1):</b> <span id="pdf-wrong-q" style="float:right; font-weight:bold;">0</span></div>
+                    <div class="score-item"><b>Attempted:</b> <span id="pdf-attempted-q" style="float:right; font-weight:bold;">0</span></div>
+                    <div class="score-item" style="color: #16a34a;"><b>Correct (+3):</b> <span id="pdf-correct-q" style="float:right; font-weight:bold;">0</span></div>
+                    <div class="score-item" style="color: #dc2626;"><b>Wrong (-1):</b> <span id="pdf-wrong-q" style="float:right; font-weight:bold;">0</span></div>
                     
                     <div class="score-final-box">
                         <span style="font-size: 16px; opacity: 0.9; display:block; margin-bottom: 5px;">NET SCORE OBTAINED</span>
@@ -115,41 +98,37 @@
                 <div id="pdf-review-list"></div>
             </div>
             
-            <button class="btn btn-secondary" onclick="backToDashboardMain()" style="margin-top: 25px; width: 100%; padding: 14px;">Upload Another Mock File</button>
+            <button class="btn btn-secondary" onclick="backToDashboardMain()" style="margin-top: 25px; width: 100%; padding: 14px;">Restart Test</button>
         </div>
 
     </div>
 
     <script>
-        let examQuestions = [];
+        // ==========================================
+        // BHAI JAB BHI QUESTIONS BADALNE HON, BAS IS Niche Wale Array Co Badalna Hai
+        // ==========================================
+        const examQuestions = [
+            {
+                "question": "Which of the following classical dance forms originated in Uttar Pradesh?",
+                "options": ["Kathak", "Kathakali", "Kuchipudi", "Bharatanatyam"],
+                "correct": "Kathak"
+            },
+            {
+                "question": "What is the capital of India?",
+                "options": ["Mumbai", "Kolkata", "New Delhi", "Chennai"],
+                "correct": "New Delhi"
+            },
+            {
+                "question": "Select the correctly spelled word.",
+                "options": ["Committe", "Committee", "Comitee", "Commitee"],
+                "correct": "Committee"
+            }
+        ];
+
         let currentActiveIdx = 0;
         let selectedAnswersLog = {};
-        let examTimerSeconds = 45 * 60; // 45 Minutes Standard MTS
+        let examTimerSeconds = 45 * 60; 
         let clockIntervalId;
-
-        // Dynamic Loader Engine
-        document.getElementById('file-picker').addEventListener('change', function(event) {
-            const uploadedFile = event.target.files[0];
-            if (!uploadedFile) return;
-
-            const fileReader = new FileReader();
-            fileReader.onload = function(e) {
-                try {
-                    examQuestions = JSON.parse(e.target.result);
-                    if (Array.isArray(examQuestions) && examQuestions.length > 0) {
-                        document.getElementById('file-status').innerText = `✔ Successfully Loaded: ${examQuestions.length} PYQ Questions.`;
-                        const startBtn = document.getElementById('start-exam-btn');
-                        startBtn.disabled = false;
-                        startBtn.style.opacity = "1";
-                    } else {
-                        alert("Error: File format matches but array is empty.");
-                    }
-                } catch (err) {
-                    alert("Invalid File Structure! Please make sure the JSON format rules are clean.");
-                }
-            };
-            fileReader.readAsText(uploadedFile);
-        });
 
         function startExam() {
             currentActiveIdx = 0;
@@ -159,9 +138,7 @@
             document.getElementById('screen-dashboard').classList.add('hidden');
             document.getElementById('screen-result').classList.add('hidden');
             document.getElementById('screen-test').classList.remove('hidden');
-            
-            const timerBox = document.getElementById('timer-wrapper');
-            timerBox.className = 'timer-badge'; 
+            document.getElementById('timer-wrapper').classList.remove('hidden');
 
             displayQuestionBlock();
             runClockTimer();
@@ -226,15 +203,8 @@
             }, 1000);
         }
 
-        function exitTest() {
-            if(confirm("Exit exam? current session data will be permanently wiped out.")) {
-                clearInterval(clockIntervalId);
-                backToDashboardMain();
-            }
-        }
-
         function askBeforeSubmit() {
-            if(confirm("Do you want to finalize and submit your responses for evaluation?")) {
+            if(confirm("Kya aap sach mein test submit karke Result PDF download karna chahte hain?")) {
                 clearInterval(clockIntervalId);
                 processExamSubmission();
             }
@@ -242,7 +212,7 @@
 
         function processExamSubmission() {
             document.getElementById('screen-test').classList.add('hidden');
-            document.getElementById('timer-wrapper').className = 'hidden';
+            document.getElementById('timer-wrapper').classList.add('hidden');
             document.getElementById('screen-result').classList.remove('hidden');
 
             let correctCount = 0;
@@ -280,7 +250,6 @@
                 `;
             });
 
-            // SSC MTS Scheme: Right = +3, Wrong = -1
             let finalMarks = (correctCount * 3) - (wrongCount * 1);
 
             document.getElementById('pdf-date').innerText = new Date().toLocaleString();
@@ -308,11 +277,6 @@
             document.getElementById('screen-result').classList.add('hidden');
             document.getElementById('screen-test').classList.add('hidden');
             document.getElementById('screen-dashboard').classList.remove('hidden');
-            document.getElementById('file-picker').value = '';
-            document.getElementById('file-status').innerText = '';
-            document.getElementById('start-exam-btn').disabled = true;
-            document.getElementById('start-exam-btn').style.opacity = "0.4";
-            examQuestions = [];
         }
     </script>
 </body>
