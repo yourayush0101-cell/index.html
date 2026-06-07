@@ -3,272 +3,316 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SSC MTS Dynamic Mock & PDF Portal</title>
+    <title>SSC MTS Ranker Mock Portal</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f6f9; color: #333; }
-        .header { background-color: #1e3a8a; color: white; padding: 15px; text-align: center; font-size: 20px; font-weight: bold; }
-        .timer { background-color: #ef4444; color: white; padding: 5px 10px; border-radius: 4px; display: inline-block; margin-top: 5px; }
-        .container { max-width: 800px; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .hidden { display: none; }
-        .btn { background-color: #1e3a8a; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin: 5px; font-weight: bold; }
-        .btn-danger { background-color: #ef4444; }
-        .btn-success { background-color: #10b981; }
-        .option { background: #f3f4f6; padding: 12px; margin: 10px 0; border-radius: 4px; cursor: pointer; display: block; }
-        .option:hover { background: #e5e7eb; }
-        .option input { margin-right: 10px; }
-        .result-box { background-color: #f0fdf4; padding: 15px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #bbf7d0; }
-        .review-item { border-bottom: 1px solid #e5e7eb; padding: 10px 0; }
-        .file-input-box { background: #eff6ff; padding: 20px; border: 2px dashed #3b82f6; border-radius: 6px; text-align: center; margin-bottom: 20px; }
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #0f172a;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f1f5f9;
+        }
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; background-color: var(--bg); color: #333; }
+        .header { background-color: var(--primary); color: white; padding: 18px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .header-title { font-size: 22px; font-weight: bold; letter-spacing: 0.5px; }
+        .timer-badge { background-color: var(--danger); padding: 8px 16px; border-radius: 6px; font-size: 18px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .container { max-width: 900px; margin: 35px auto; background: white; padding: 35px; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); }
+        .hidden { display: none !important; }
+        
+        /* Buttons styling */
+        .btn { padding: 12px 28px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: #1d4ed8; transform: translateY(-1px); }
+        .btn-danger { background-color: var(--danger); color: white; }
+        .btn-danger:hover { background-color: #dc2626; }
+        .btn-success { background-color: var(--success); color: white; width: 100%; font-size: 18px; padding: 16px; border-radius: 8px; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2); }
+        .btn-success:hover { background-color: #059669; transform: translateY(-1px); }
+        .btn-secondary { background-color: #6b7280; color: white; }
+        .btn-secondary:hover { background-color: #4b5563; }
+        
+        /* Dashboard & Drag-Drop Uploader */
+        .upload-box { background: #f8fafc; border: 3px dashed #cbd5e1; padding: 40px 20px; border-radius: 8px; text-align: center; margin: 25px 0; transition: all 0.2s; }
+        .upload-box:hover { border-color: var(--primary); background: #f0fdf4; }
+        .upload-box input { font-size: 16px; cursor: pointer; }
+        
+        /* Options Block */
+        .option-card { background: #f8fafc; padding: 16px; margin: 14px 0; border-radius: 8px; cursor: pointer; display: flex; align-items: center; border: 2px solid #e2e8f0; font-size: 16px; transition: all 0.15s; }
+        .option-card:hover { background: #f1f5f9; border-color: #cbd5e1; }
+        .option-card input { margin-right: 15px; transform: scale(1.25); cursor: pointer; }
+        .option-card.selected { border-color: var(--primary); background-color: #eff6ff; font-weight: 600; }
+        
+        /* Scorecard Grid */
+        .score-board { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); padding: 25px; border-radius: 10px; margin-bottom: 30px; border: 1px solid #bbf7d0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .score-item { background: white; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0; font-size: 16px; }
+        .score-final-box { grid-column: span 2; background: var(--primary); color: white; text-align: center; padding: 20px; border-radius: 8px; }
+        
+        /* Review Section */
+        .review-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 15px; }
+        .status-badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; text-transform: uppercase; margin-bottom: 10px; }
+        .status-correct { background-color: #dcfce7; color: #15803d; }
+        .status-wrong { background-color: #fee2e2; color: #b91c1c; }
+        .status-unattempted { background-color: #f1f5f9; color: #475569; }
     </style>
 </head>
 <body>
 
     <div class="header">
-        SSC MTS Dynamic Mock Test Portal
-        <div id="timer-box" class="hidden">Time Left: <span id="time-display">45:00</span></div>
+        <div class="header-title">SSC MTS Exam Practice Portal</div>
+        <div id="timer-wrapper" class="hidden"><span id="timer-clock">45:00</span></div>
     </div>
 
     <div class="container">
         
-        <div id="home-screen">
-            <h2>Apne PYQs Upload Karein</h2>
-            <p>Pehle niche diye gaye format mein ek file banayein aur use yahan upload karein, fir test start hoga.</p>
+        <div id="screen-dashboard">
+            <h2 style="margin-top: 0; color: var(--secondary);">Apne PYQs Ka Mock Test Banayein</h2>
+            <p style="color: #64748b;">Niche diye gaye box mein apni taiyar ki gayi questions ki file (.txt ya .json) upload karein aur real-time exam shuru karein.</p>
             
-            <div class="file-input-box">
-                <input type="file" id="file-uploader" accept=".json,.txt" style="font-size: 16px;"><br><br>
-                <small style="color: #555;">(Note: Sirf sahi format wali .txt ya .json file hi load hogi)</small>
+            <div class="upload-box">
+                <input type="file" id="file-picker" accept=".json,.txt">
+                <p id="file-status" style="margin-top: 15px; font-weight: bold; color: var(--primary); font-size: 16px;"></p>
             </div>
 
-            <button class="btn btn-success" id="start-btn" onclick="startTest()" disabled style="opacity: 0.5;">Start Mock Test</button>
+            <button class="btn btn-primary" id="start-exam-btn" onclick="startExam()" disabled style="opacity: 0.4; width: 100%; padding: 16px; font-size: 18px; border-radius: 8px;">Start Mock Test</button>
+        </div>
+
+        <div id="screen-test" class="hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px;">
+                <h3 id="question-header-id" style="margin: 0; color: var(--primary); font-size: 20px;">Question 1</h3>
+                <button class="btn btn-secondary" onclick="exitTest()" style="padding: 8px 16px; font-size: 14px;">Exit Test</button>
+            </div>
             
-            <div style="margin-top: 30px; background: #fff; padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
-                <h3>💡 File Kaise Banani Hai? (Format):</h3>
-                <p>Apne computer par Notepad kholo aur saare questions ko is tarah likho (ya copy-paste karo) aur file ko save kar lo:</p>
-                <pre style="background: #27272a; color: #f4f4f5; padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 13px;">
-[
-  {
-    "question": "Bharat ki rajdhani kya hai?",
-    "options": ["Mumbai", "Kolkata", "New Delhi", "Chennai"],
-    "correct": "New Delhi"
-  },
-  {
-    "question": "SSC MTS me ek sahi question ke kitne marks milte hain?",
-    "options": ["1 Mark", "2 Marks", "3 Marks", "4 Marks"],
-    "correct": "3 Marks"
-  }
-]</pre>
+            <p id="question-body-text" style="font-size: 19px; font-weight: bold; margin: 30px 0; line-height: 1.5;"></p>
+            <div id="options-list-wrapper"></div>
+            
+            <div style="margin-top: 35px; border-top: 2px solid #e2e8f0; padding-top: 20px; display: flex; justify-content: space-between;">
+                <button class="btn btn-secondary" onclick="goToPrevQuestion()">← Previous (Piche Jayein)</button>
+                <button class="btn btn-primary" onclick="goToNextQuestion()">Save & Next →</button>
+                <button class="btn btn-danger" onclick="askBeforeSubmit()">Submit Exam</button>
             </div>
         </div>
 
-        <div id="test-screen" class="hidden">
-            <h3 id="q-number">Question 1</h3>
-            <p id="q-text" style="font-size: 18px; font-weight: bold; color: #1e3a8a;"></p>
-            <div id="options-container"></div>
+        <div id="screen-result" class="hidden">
+            <button class="btn btn-success" onclick="generateResultPDF()">📥 DOWNLOAD SCORECARD & REVIEW (PDF)</button>
             
-            <div style="margin-top: 20px;">
-                <button class="btn" onclick="prevQuestion()">Previous</button>
-                <button class="btn" onclick="nextQuestion()">Next</button>
-                <button class="btn btn-danger" onclick="confirmSubmit()" style="float: right;">Submit Test</button>
-            </div>
-        </div>
-
-        <div id="result-screen" class="hidden">
-            <button class="btn btn-success" onclick="downloadPDF()" style="width: 100%; font-size: 18px; padding: 15px; margin-bottom: 20px;">📥 Download Result Report Card (PDF)</button>
-            
-            <div id="pdf-content" style="padding: 10px; background: white;">
-                <h2 style="color: #1e3a8a; border-bottom: 2px solid #1e3a8a; padding-bottom: 10px;">SSC MTS Mock Test - Score Report</h2>
-                <p style="color: #666;">Generated on: <span id="res-date"></span></p>
+            <div id="print-area" style="padding: 10px; background: white; margin-top: 25px;">
+                <h2 style="color: var(--primary); border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-top: 0; font-size: 26px;">SSC MTS Practice Exam - Score Report</h2>
+                <p style="color: #64748b; font-size: 14px; margin-bottom: 25px;"><b>Exam Date & Time:</b> <span id="pdf-date"></span></p>
                 
-                <div class="result-box">
-                    <p style="font-size: 16px; margin: 5px 0;"><strong>Total Questions:</strong> <span id="res-total">0</span></p>
-                    <p style="font-size: 16px; margin: 5px 0; color: green;"><strong>Correct (Sahi Answers):</strong> <span id="res-correct">0</span></p>
-                    <p style="font-size: 16px; margin: 5px 0; color: red;"><strong>Wrong (Galat Answers):</strong> <span id="res-wrong">0</span></p>
-                    <hr>
-                    <h3 style="margin: 5px 0;">Final Score: <span id="res-score" style="color: blue; font-size: 24px;">0</span> Marks</h3>
-                    <small style="color: #666;">(Marking Rule: +3 for Correct, -1 for Wrong)</small>
+                <div class="score-board">
+                    <div class="score-item"><b>Total Questions:</b> <span id="pdf-total-q" style="float:right; font-weight:bold;">0</span></div>
+                    <div class="score-item"><b>Attempted Questions:</b> <span id="pdf-attempted-q" style="float:right; font-weight:bold;">0</span></div>
+                    <div class="score-item" style="color: #16a34a;"><b>Correct Answers (+3):</b> <span id="pdf-correct-q" style="float:right; font-weight:bold;">0</span></div>
+                    <div class="score-item" style="color: #dc2626;"><b>Wrong Answers (-1):</b> <span id="pdf-wrong-q" style="float:right; font-weight:bold;">0</span></div>
+                    
+                    <div class="score-final-box">
+                        <span style="font-size: 16px; opacity: 0.9; display:block; margin-bottom: 5px;">NET SCORE OBTAINED</span>
+                        <strong style="font-size: 32px;"><span id="pdf-final-score">0</span> Marks</strong>
+                    </div>
                 </div>
                 
-                <h3>Detailed Answers Review:</h3>
-                <div id="review-container"></div>
+                <h3 style="color: var(--secondary); font-size: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">Detailed Questions Review:</h3>
+                <div id="pdf-review-list"></div>
             </div>
             
-            <button class="btn" onclick="goHome()" style="margin-top: 20px;">Naya File Upload Karein</button>
+            <button class="btn btn-secondary" onclick="backToDashboardMain()" style="margin-top: 25px; width: 100%; padding: 14px;">Upload Another Mock File</button>
         </div>
 
     </div>
 
     <script>
-        let questions = [];
-        let currentIndex = 0;
-        let userAnswers = {}; 
-        let timeLeft = 45 * 60; // SSC MTS: 45 Minutes Timer
-        let timerInterval;
+        let examQuestions = [];
+        let currentActiveIdx = 0;
+        let selectedAnswersLog = {};
+        let examTimerSeconds = 45 * 60; // 45 Minutes Standard MTS
+        let clockIntervalId;
 
-        // File Uploader Event Listener
-        document.getElementById('file-uploader').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
+        // Dynamic Loader Engine
+        document.getElementById('file-picker').addEventListener('change', function(event) {
+            const uploadedFile = event.target.files[0];
+            if (!uploadedFile) return;
 
-            const reader = new FileReader();
-            reader.onload = function(evt) {
+            const fileReader = new FileReader();
+            fileReader.onload = function(e) {
                 try {
-                    questions = JSON.parse(evt.target.result);
-                    if(Array.isArray(questions) && questions.length > 0) {
-                        alert(`Success! ${questions.length} Questions successfully load ho gaye hain.`);
-                        document.getElementById('start-btn').disabled = false;
-                        document.getElementById('start-btn').style.opacity = "1";
+                    examQuestions = JSON.parse(e.target.result);
+                    if (Array.isArray(examQuestions) && examQuestions.length > 0) {
+                        document.getElementById('file-status').innerText = `✔ Successfully Loaded: ${examQuestions.length} PYQ Questions.`;
+                        const startBtn = document.getElementById('start-exam-btn');
+                        startBtn.disabled = false;
+                        startBtn.style.opacity = "1";
                     } else {
-                        alert("File khali hai ya format galat hai.");
+                        alert("Error: File format matches but array is empty.");
                     }
-                } catch(err) {
-                    alert("Error: File ka format sahi nahi hai. Kripya diye gaye bracket [ ] wale format me hi likhein.");
+                } catch (err) {
+                    alert("Invalid File Structure! Please make sure the JSON format rules are clean.");
                 }
             };
-            reader.readAsText(file);
+            fileReader.readAsText(uploadedFile);
         });
 
-        function startTest() {
-            currentIndex = 0;
-            userAnswers = {};
-            timeLeft = 45 * 60; 
+        function startExam() {
+            currentActiveIdx = 0;
+            selectedAnswersLog = {};
+            examTimerSeconds = 45 * 60;
+
+            document.getElementById('screen-dashboard').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-test').classList.remove('hidden');
             
-            document.getElementById('home-screen').classList.add('hidden');
-            document.getElementById('result-screen').classList.add('hidden');
-            document.getElementById('test-screen').classList.remove('hidden');
-            document.getElementById('timer-box').classList.remove('hidden');
-            
-            showQuestion();
-            startTimer();
+            const timerBox = document.getElementById('timer-wrapper');
+            timerBox.className = 'timer-badge'; 
+
+            displayQuestionBlock();
+            runClockTimer();
         }
 
-        function showQuestion() {
-            const q = questions[currentIndex];
-            document.getElementById('q-number').innerText = `Question ${currentIndex + 1} of ${questions.length}`;
-            document.getElementById('q-text').innerText = q.question;
-            
-            const optionsDiv = document.getElementById('options-container');
-            optionsDiv.innerHTML = '';
-            
-            q.options.forEach(option => {
-                const label = document.createElement('label');
-                label.className = 'option';
+        function displayQuestionBlock() {
+            const data = examQuestions[currentActiveIdx];
+            document.getElementById('question-header-id').innerText = `Question ${currentActiveIdx + 1} of ${examQuestions.length}`;
+            document.getElementById('question-body-text').innerText = data.question;
+
+            const wrapper = document.getElementById('options-list-wrapper');
+            wrapper.innerHTML = '';
+
+            data.options.forEach(opt => {
+                const card = document.createElement('div');
+                card.className = `option-card ${selectedAnswersLog[currentActiveIdx] === opt ? 'selected' : ''}`;
                 
-                const radio = document.createElement('input');
-                radio.type = 'radio';
-                radio.name = 'quiz-option';
-                radio.value = option;
-                if(userAnswers[currentIndex] === option) {
-                    radio.checked = true;
-                }
-                
-                radio.onclick = function() {
-                    userAnswers[currentIndex] = option;
+                const radioInput = document.createElement('input');
+                radioInput.type = 'radio';
+                radioInput.name = 'exam-opt';
+                radioInput.value = opt;
+                if(selectedAnswersLog[currentActiveIdx] === opt) radioInput.checked = true;
+
+                card.onclick = function() {
+                    selectedAnswersLog[currentActiveIdx] = opt;
+                    document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
                 };
-                
-                label.appendChild(radio);
-                label.appendChild(document.createTextNode(option));
-                optionsDiv.appendChild(label);
+
+                card.appendChild(radioInput);
+                card.appendChild(document.createTextNode(opt));
+                wrapper.appendChild(card);
             });
         }
 
-        function nextQuestion() {
-            if (currentIndex < questions.length - 1) {
-                currentIndex++;
-                showQuestion();
+        function goToNextQuestion() {
+            if (currentActiveIdx < examQuestions.length - 1) {
+                currentActiveIdx++;
+                displayQuestionBlock();
             }
         }
 
-        function prevQuestion() {
-            if (currentIndex > 0) {
-                currentIndex--;
-                showQuestion();
+        function goToPrevQuestion() {
+            if (currentActiveIdx > 0) {
+                currentActiveIdx--;
+                displayQuestionBlock();
             }
         }
 
-        function startTimer() {
-            clearInterval(timerInterval);
-            timerInterval = setInterval(() => {
-                timeLeft--;
-                let min = Math.floor(timeLeft / 60);
-                let sec = timeLeft % 60;
-                document.getElementById('time-display').innerText = 
-                    `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+        function runClockTimer() {
+            clearInterval(clockIntervalId);
+            clockIntervalId = setInterval(() => {
+                examTimerSeconds--;
+                let m = Math.floor(examTimerSeconds / 60);
+                let s = examTimerSeconds % 60;
+                document.getElementById('timer-clock').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
                 
-                if (timeLeft <= 0) {
-                    clearInterval(timerInterval);
-                    submitTest();
+                if(examTimerSeconds <= 0) {
+                    clearInterval(clockIntervalId);
+                    processExamSubmission();
                 }
             }, 1000);
         }
 
-        function confirmSubmit() {
-            if(confirm("Kya aap sach me test submit karke result dekhna chahte hain?")) {
-                clearInterval(timerInterval);
-                submitTest();
+        function exitTest() {
+            if(confirm("Exit exam? current session data will be permanently wiped out.")) {
+                clearInterval(clockIntervalId);
+                backToDashboardMain();
             }
         }
 
-        function submitTest() {
-            document.getElementById('test-screen').classList.add('hidden');
-            document.getElementById('timer-box').classList.add('hidden');
-            document.getElementById('result-screen').classList.remove('hidden');
-            
-            let correct = 0;
-            let wrong = 0;
-            let reviewHtml = '';
+        function askBeforeSubmit() {
+            if(confirm("Do you want to finalize and submit your responses for evaluation?")) {
+                clearInterval(clockIntervalId);
+                processExamSubmission();
+            }
+        }
 
-            questions.forEach((q, idx) => {
-                let ans = userAnswers[idx] || "Not Attempted";
-                let isCorrect = (ans === q.correct);
-                
-                if(userAnswers[idx]) {
-                    if(isCorrect) correct++;
-                    else wrong++;
+        function processExamSubmission() {
+            document.getElementById('screen-test').classList.add('hidden');
+            document.getElementById('timer-wrapper').className = 'hidden';
+            document.getElementById('screen-result').classList.remove('hidden');
+
+            let correctCount = 0;
+            let wrongCount = 0;
+            let attemptedCount = Object.keys(selectedAnswersLog).length;
+            let reviewCardsHtml = '';
+
+            examQuestions.forEach((q, idx) => {
+                let userChosen = selectedAnswersLog[idx];
+                let isRight = (userChosen === q.correct);
+                let badgeClass = '';
+                let badgeText = '';
+
+                if (!userChosen) {
+                    badgeClass = 'status-unattempted';
+                    badgeText = 'Not Attempted';
+                    userChosen = "N/A";
+                } else if (isRight) {
+                    correctCount++;
+                    badgeClass = 'status-correct';
+                    badgeText = 'Correct Answer';
+                } else {
+                    wrongCount++;
+                    badgeClass = 'status-wrong';
+                    badgeText = 'Wrong Answer';
                 }
 
-                reviewHtml += `
-                    <div class="review-item">
-                        <p style="margin: 5px 0;"><strong>Q${idx+1}: ${q.question}</strong></p>
-                        <p style="margin: 2px 0; color:${isCorrect ? 'green' : 'red'}">Aapka Jawaab: ${ans}</p>
-                        <p style="margin: 2px 0; color:green">Sahi Jawaab: ${q.correct}</p>
+                reviewCardsHtml += `
+                    <div class="review-card">
+                        <span class="status-badge ${badgeClass}">${badgeText}</span>
+                        <p style="margin:5px 0; font-size:16px; font-weight:600;">Q${idx+1}: ${q.question}</p>
+                        <p style="margin:4px 0; color:${isRight ? '#16a34a' : '#dc2626'}"><b>Your Answer:</b> ${userChosen}</p>
+                        <p style="margin:4px 0; color:#16a34a"><b>Correct Answer:</b> ${q.correct}</p>
                     </div>
                 `;
             });
 
-            // SSC MTS Session 2 Rule: Sahi ka +3, Galat ka -1
-            let finalScore = (correct * 3) - (wrong * 1);
+            // SSC MTS Scheme: Right = +3, Wrong = -1
+            let finalMarks = (correctCount * 3) - (wrongCount * 1);
 
-            document.getElementById('res-date').innerText = new Date().toLocaleString();
-            document.getElementById('res-total').innerText = questions.length;
-            document.getElementById('res-correct').innerText = correct;
-            document.getElementById('res-wrong').innerText = wrong;
-            document.getElementById('res-score').innerText = finalScore;
-            document.getElementById('review-container').innerHTML = reviewHtml;
+            document.getElementById('pdf-date').innerText = new Date().toLocaleString();
+            document.getElementById('pdf-total-q').innerText = examQuestions.length;
+            document.getElementById('pdf-attempted-q').innerText = attemptedCount;
+            document.getElementById('pdf-correct-q').innerText = correctCount;
+            document.getElementById('pdf-wrong-q').innerText = wrongCount;
+            document.getElementById('pdf-final-score').innerText = finalMarks;
+            document.getElementById('pdf-review-list').innerHTML = reviewCardsHtml;
         }
 
-        // PDF BANANE KA LOGIC
-        function downloadPDF() {
-            const element = document.getElementById('pdf-content');
-            const opt = {
-                margin:       10,
-                filename:     `SSC_MTS_Mock_Result_${new Date().toLocaleDateString()}.pdf`,
+        function generateResultPDF() {
+            const pdfTarget = document.getElementById('print-area');
+            const configurations = {
+                margin:       12,
+                filename:     `SSC_MTS_Mock_Scorecard.pdf`,
                 image:        { type: 'jpeg', quality: 0.98 },
                 html2canvas:  { scale: 2 },
                 jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
-            
-            // Library Call to download PDF
-            html2pdf().set(opt).from(element).save();
+            html2pdf().set(configurations).from(pdfTarget).save();
         }
 
-        function goHome() {
-            document.getElementById('result-screen').classList.add('hidden');
-            document.getElementById('home-screen').classList.remove('hidden');
-            document.getElementById('file-uploader').value = '';
-            document.getElementById('start-btn').disabled = true;
-            document.getElementById('start-btn').style.opacity = "0.5";
-            questions = [];
+        function backToDashboardMain() {
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-test').classList.add('hidden');
+            document.getElementById('screen-dashboard').classList.remove('hidden');
+            document.getElementById('file-picker').value = '';
+            document.getElementById('file-status').innerText = '';
+            document.getElementById('start-exam-btn').disabled = true;
+            document.getElementById('start-exam-btn').style.opacity = "0.4";
+            examQuestions = [];
         }
     </script>
 </body>
